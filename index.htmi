@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d36">
+<title>هواشناسی افغانستان</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:16px;color:#fff;
+ font-family:Tahoma,Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#283e8e,#171044 48%,#09091e);
+ min-height:100vh;
+}
+header,.panel{
+ max-width:950px;margin:16px auto;
+ border:1px solid #9ccaff55;
+ background:linear-gradient(135deg,#6c91ff26,#b48aff19);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+ border-radius:22px;
+ box-shadow:0 10px 35px #0005,inset 0 1px #ffffff20;
+ padding:20px;
+}
+header{text-align:center}
+h1{font-size:25px;color:#d9eaff;margin:5px}
+.subtitle{color:#c4d4ff;font-size:12px}
+.clockbox{
+ max-width:430px;margin:20px auto 0;
+ padding:17px;background:#050609;
+ border:1px solid #ff3d4e;
+ border-radius:15px;
+ box-shadow:0 0 20px #ff263344;
+}
+.clock{
+ direction:ltr;color:#ff303d;
+ font-family:"Courier New",monospace;
+ font-size:clamp(40px,10vw,65px);
+ font-weight:bold;
+ letter-spacing:2px;
+ text-shadow:0 0 8px #ff303d,0 0 22px #ff172b;
+}
+#date{color:#ff9ca3;font-size:13px;margin-top:8px}
+h2{font-size:18px;color:#e4d5ff;margin-top:0}
+.search{
+ width:100%;padding:14px;border-radius:13px;
+ border:1px solid #b8caff66;
+ background:#101438aa;color:white;
+ font-size:15px;outline:none;
+}
+.search::placeholder{color:#c3c8e7}
+.weather-top{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:15px;
+}
+.weather-card{
+ background:#ffffff12;border:1px solid #ffffff22;
+ padding:16px;border-radius:17px;text-align:center;
+ cursor:pointer;transition:.2s;
+}
+.weather-card:hover,.province:hover{
+ background:#a68cff35;transform:translateY(-2px)
+}
+.bigtemp{font-size:38px;color:#fff}
+.weather-icon{font-size:32px}
+.muted{color:#c6c9e8;font-size:12px}
+.stats{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:10px;margin-top:12px
+}
+.stat{
+ background:#ffffff10;border:1px solid #ffffff20;
+ padding:14px;border-radius:14px;cursor:pointer
+}
+.stat b{display:block;color:#c6b1ff;font-size:18px;margin-top:8px}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px
+}
+.province{
+ color:#fff;background:#8c91ff17;
+ border:1px solid #b8caff55;
+ border-radius:12px;padding:13px 4px;
+ cursor:pointer;font-size:13px;transition:.2s
+}
+.province.active{background:#9a70ff66;border-color:#fff}
+.selected{
+ text-align:center;color:#bceaff;margin-top:15px;
+ font-size:14px
+}
+.hourly{
+ display:flex;gap:9px;overflow-x:auto;
+ padding:12px 2px
+}
+.hour{
+ min-width:85px;text-align:center;
+ background:#ffffff12;border-radius:12px;
+ padding:13px 7px;font-size:12px;
+ border:1px solid #ffffff20
+}
+button{font-family:inherit}
+.support{
+ display:inline-block;text-decoration:none;
+ background:linear-gradient(120deg,#347ee9,#7951db);
+ color:white;padding:14px 35px;
+ border-radius:14px;border:1px solid #c5dcff66;
+ font-weight:bold;box-shadow:0 0 20px #4779e955
+}
+footer{
+ max-width:950px;margin:25px auto 10px;
+ text-align:center;color:#c6c9e8;
+ font-size:12px;line-height:2.2;padding:15px
+}
+footer strong{color:#e6c5ff}
+#modal{
+ display:none;position:fixed;inset:0;
+ background:#05051bdc;z-index:10;
+ align-items:center;justify-content:center;padding:15px
+}
+.modalbox{
+ width:100%;max-width:470px;max-height:85vh;
+ overflow:auto;background:#211b55;
+ border:1px solid #b8baff88;
+ border-radius:20px;padding:20px;
+ box-shadow:0 0 35px #0009
+}
+.close{
+ float:left;background:#ff4c67;color:white;
+ border:0;border-radius:9px;padding:8px 13px
+}
+#modal h2{margin-top:8px}
+.notice{
+ font-size:11px;color:#f4d9a0;
+ background:#ffffff0d;padding:10px;border-radius:10px;
+ line-height:1.8;margin-top:12px
+}
+@media(max-width:400px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .weather-top{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div style="font-size:35px">🇦🇫</div>
+ <h1>هواشناسی افغانستان</h1>
+ <div class="subtitle">پیش‌بینی آب‌وهوا برای ۳۴ ولایت افغانستان</div>
+ <div class="clockbox">
+  <div class="clock" id="clock">00:00:00</div>
+  <div id="date">تاریخ افغانستان</div>
+ </div>
+</header>
+
+<section class="panel">
+ <h2>🔎 جست‌وجوی ولایت</h2>
+ <input class="search" id="search" placeholder="نام ولایت را بنویسید...">
+ <div class="selected" id="selected">ولایت هرات انتخاب شده است</div>
+</section>
+
+<section class="panel">
+ <h2>🌤 وضعیت آب‌وهوا</h2>
+ <div class="weather-top">
+  <div class="weather-card" onclick="showHourly('وضعیت آسمان')">
+   <div class="weather-icon" id="icon">☀️</div>
+   <div class="muted">وضعیت آسمان</div>
+   <b id="condition">صاف</b>
+  </div>
+  <div class="weather-card" onclick="showHourly('درجه حرارت')">
+   <div class="bigtemp" id="temp">17°</div>
+   <div class="muted">درجه حرارت</div>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="stat" onclick="showHourly('سرعت باد')">
+   💨 سرعت باد <b id="wind">14 km/h</b>
+  </div>
+  <div class="stat" onclick="showHourly('رطوبت')">
+   💧 رطوبت <b id="humidity">42%</b>
+  </div>
+  <div class="stat" onclick="showHourly('احتمال بارندگی')">
+   🌧 احتمال بارندگی <b id="rain">10%</b>
+  </div>
+  <div class="stat" onclick="showHourly('فشار هوا')">
+   🌡 فشار هوا <b id="pressure">1015 hPa</b>
+  </div>
+ </div>
+</section>
+
+<section class="panel">
+ <h2>📅 پیش‌بینی روزهای آینده</h2>
+ <div class="hourly" id="days"></div>
+</section>
+
+<section class="panel">
+ <h2>🇦🇫 انتخاب ۳۴ ولایت افغانستان</h2>
+ <div class="grid" id="provinces"></div>
+</section>
+
+<section class="panel" style="text-align:center">
+ <a class="support" href="https://t.me/ariasltani" target="_blank" rel="noopener">پشتیبانی</a>
+</section>
+
+<footer>
+ <strong>این پنل تعلق به آریا سلطانی می‌باشد.</strong><br>
+ هرگونه کپی‌برداری بدون اجازه پیگیری قانونی دارد.
+</footer>
+
+<div id="modal">
+ <div class="modalbox">
+  <button class="close" onclick="closeModal()">بستن ✕</button>
+  <h2 id="modalTitle">پیش‌بینی ساعتی</h2>
+  <div class="hourly" id="hours"></div>
+ </div>
+</div>
+
+<script>
+const provinces=[
+"کابل","هرات","قندهار","بلخ","ننگرهار",
+"غزنی","بامیان","فراه","نیمروز","هلمند",
+"فاریاب","جوزجان","سرپل","سمنگان","کندز",
+"تخار","بدخشان","بغلان","پروان","کاپیسا",
+"پنجشیر","لغمان","کنر","نورستان","لوگر",
+"میدان وردک","پکتیا","پکتیکا","خوست","ارزگان",
+"دایکندی","غور","بادغیس","زابل"
+];
+
+let currentProvince="هرات";
+
+function updateClock(){
+ const now=new Date();
+ document.getElementById("clock").textContent=
+ new Intl.DateTimeFormat("en-GB",{
+ timeZone:"Asia/Kabul",hour:"2-digit",
+ minute:"2-digit",second:"2-digit",hourCycle:"h23"
+ }).format(now);
+ document.getElementById("date").textContent=
+ new Intl.DateTimeFormat("fa-AF",{
+ timeZone:"Asia/Kabul",year:"numeric",
+ month:"long",day:"numeric"
+ }).format(now);
+}
+updateClock();
+setInterval(updateClock,1000);
+
+function selectProvince(name){
+ currentProvince=name;
+ document.getElementById("selected").textContent=
+ "ولایت انتخاب‌شده: "+name;
+ document.querySelectorAll(".province").forEach(b=>{
+ b.classList.toggle("active",b.textContent===name);
+ });
+ showDemoWeather();
+}
+
+function showDemoWeather(){
+ // اعداد زیر فقط نمونه نمایشی هستند، نه اطلاعات زنده هواشناسی.
+ const seed=provinces.indexOf(currentProvince);
+ const temp=15+(seed*7%15);
+ document.getElementById("temp").textContent=temp+"°";
+ document.getElementById("wind").textContent=(8+seed*3%18)+" km/h";
+ document.getElementById("humidity").textContent=(30+seed*5%55)+"%";
+ document.getElementById("rain").textContent=(seed*7%65)+"%";
+ document.getElementById("pressure").textContent=(1008+seed%17)+" hPa";
+ document.getElementById("condition").textContent="نمونه نمایشی";
+ document.getElementById("icon").textContent="🌤️";
+}
+
+const grid=document.getElementById("provinces");
+provinces.forEach(name=>{
+ const b=document.createElement("button");
+ b.className="province";
+ b.textContent=name;
+ b.onclick=()=>selectProvince(name);
+ grid.appendChild(b);
+});
+
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.trim();
+ document.querySelectorAll(".province").forEach(b=>{
+ b.style.display=b.textContent.includes(q)?"block":"none";
+ });
+});
+
+const dayNames=["امروز","فردا","پس‌فردا","روز چهارم","روز پنجم"];
+const dayIcons=["☀️","🌤️","☁️","🌦️","🌧️"];
+document.getElementById("days").innerHTML=dayNames.map((d,i)=>
+ `<div class="hour" onclick="showHourly('${d}')">
+ ${d}<br><br>${dayIcons[i]}<br><br>${18-i}°
+ </div>`
+).join("");
+
+function showHourly(title){
+ document.getElementById("modalTitle").textContent=
+ title+" - "+currentProvince;
+ const times=["۰۶:۰۰","۰۹:۰۰","۱۲:۰۰","۱۵:۰۰","۱۸:۰۰","۲۱:۰۰"];
+ document.getElementById("hours").innerHTML=times.map((t,i)=>
+ `<div class="hour">${t}<br><br>${["🌅","☀️","🌤️","☀️","🌥️","🌙"][i]}<br><br>${16+i}°</div>`
+ ).join("");
+ document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+ document.getElementById("modal").style.display="none";
+}
+document.getElementById("modal").onclick=e=>{
+ if(e.target.id==="modal")closeModal();
+};
+selectProvince("هرات");
+</script>
+</body>
+</html>
